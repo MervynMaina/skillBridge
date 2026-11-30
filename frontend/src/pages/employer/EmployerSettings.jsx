@@ -1,229 +1,270 @@
 import { useState } from "react";
-import { toast } from "react-hot-toast";
-import { MdBusiness } from "react-icons/md";
-import { FaCamera, FaSave, FaTrash, FaBuilding, FaUser } from "react-icons/fa";
+import { FaUserCircle, FaCamera } from "react-icons/fa";
+import axios from "axios";
+import toast from "react-hot-toast";
+import { useSelector } from "react-redux";
 
 const EmployerSettings = () => {
-    // Logo File Preview State
-    const [logo, setLogo] = useState(null);
 
-    // Form State
-    const [formData, setFormData] = useState({
-        fullName: "Mervyn Maina",
-        email: "mervyn@techcorp.co.ke",
-        phone: "+254 700 000 000",
-        companyName: "TechCorp Kenya",
-        companyWebsite: "https://techcorp.co.ke",
-        companyDescription: "Leading enterprise technology and logistics software solutions in East Africa.",
-    });
-
+    const [preview, setPreview] = useState("");
+    const [avatar, setAvatar] = useState("");
+    const backendUrl = useSelector((state) => state.prod.link);
     const [loading, setLoading] = useState(false);
+    const userData = useSelector((state) => state.auth.user);
 
-    // Logo Change Handler
-    const handleLogoChange = (e) => {
+    //show an image preview
+    const handlePreview = (e) => {
         const file = e.target.files[0];
-        if (file) {
-            setLogo(URL.createObjectURL(file));
-            toast.success("Logo uploaded successfully!");
+        if (!file) return;
+        setAvatar(file);
+        setPreview(URL.createObjectURL(file));
+    }
+
+    //upload the avatar
+    const handleAvatar = async () => {
+
+        const imageUpload = new FormData();
+        imageUpload.append("profile", avatar);
+
+        try {
+            setLoading(true);
+            const response = await axios.patch(`${backendUrl}/api/v1/auth/change-avatar`, imageUpload, {
+                withCredentials: true
+            });
+
+            toast.success(response.data.message);
         }
-    };
-
-    const handleRemoveLogo = () => {
-        setLogo(null);
-        toast.success("Logo removed.");
-    };
-
-    // Field Change Handler
-    const handleChange = (e) => {
-        const { name, value } = e.target;
-        setFormData((prev) => ({
-            ...prev,
-            [name]: value,
-        }));
-    };
-
-    // Submit Handler
-    const handleSubmit = (e) => {
-        e.preventDefault();
-        setLoading(true);
-
-        // Simulate API save
-        setTimeout(() => {
+        catch (error) {
+            toast.error(error.response.data.message);
             setLoading(false);
-            toast.success("Company profile settings updated successfully!");
-        }, 800);
-    };
+        }
+        finally {
+            setLoading(false);
+        }
+    }
 
     return (
-        <div className="container-fluid p-0">
-            {/* Title Header */}
+        <div className="p-3">
+
             <div className="mb-4">
-                <h3 className="fw-bold text-dark mb-1">Company Settings</h3>
-                <p className="text-muted small mb-0">
-                    Manage your corporate branding, recruiter credentials, and company info.
+                <h3 className="fw-bold mb-1">Account Settings</h3>
+                <p className="text-muted mb-0">
+                    Manage your account details and preferences.
                 </p>
             </div>
 
-            <form onSubmit={handleSubmit}>
-                {/* Company Logo Section */}
-                <div className="card border-0 shadow-sm bg-body p-4 rounded-3 mb-4">
-                    <h5 className="fw-semibold text-dark mb-3">Company Logo</h5>
+            {/* Profile Picture */}
+            <div className="card shadow-sm border-0 p-4 mb-4">
 
-                    <div className="d-flex align-items-center gap-3">
+                <h5 className="fw-semibold mb-3">Company Logo</h5>
+
+                <div className="d-flex align-items-center gap-4 flex-wrap">
+
+                    {/* Profile Image Section */}
+                    <div className="d-flex flex-column align-items-center">
+
                         <div
-                            className="d-flex align-items-center justify-content-center bg-body-tertiary border rounded-3 overflow-hidden"
-                            style={{ width: "90px", height: "90px", flexShrink: 0 }}
+                            className="border rounded-circle d-flex align-items-center justify-content-center overflow-hidden shadow-sm"
+                            style={{
+                                width: "120px",
+                                height: "120px",
+                                background: "#f8f9fa"
+                            }}
                         >
-                            {logo ? (
-                                <img
-                                    src={logo}
-                                    alt="Company logo preview"
-                                    className="w-100 h-100"
-                                    style={{ objectFit: "contain" }}
-                                />
-                            ) : (
-                                <MdBusiness size={55} className="text-secondary opacity-50" />
-                            )}
+                            <label
+                                htmlFor="profileFile"
+                                className="w-100 h-100 d-flex align-items-center justify-content-center"
+                                style={{ cursor: "pointer" }}
+                            >
+                                {
+                                    preview ? (
+                                        <img
+                                            src={preview}
+                                            className="w-100 h-100"
+                                            style={{ objectFit: "cover" }}
+                                        />
+                                    ) : userData?.avatar ? (
+                                        <img
+                                            src={userData?.avatar}
+                                            className="w-100 h-100"
+                                            style={{ objectFit: "cover" }}
+                                        />
+                                    ) : (
+                                        <FaUserCircle
+                                            size={100}
+                                            className="text-secondary"
+                                        />
+                                    )
+                                }
+
+                            </label>
                         </div>
 
-                        <div>
-                            <p className="fw-semibold text-dark mb-1">Upload Company Logo</p>
+                        <input
+                            type="file"
+                            id="profileFile"
+                            className="d-none"
+                            accept="image/*"
+                            onChange={handlePreview}
+                        />
+
+                        {
+                            loading ? (
+                                <button
+                                    disabled
+                                    type="button"
+                                    className="btn btn-warning btn-sm mt-3"
+                                >
+                                    <FaCamera className="me-2" />
+                                    Changing Avatar . . .
+                                </button>
+                            ) : (
+                                <button
+                                    onClick={handleAvatar}
+                                    type="button"
+                                    className="btn btn-primary btn-sm mt-3"
+                                >
+                                    <FaCamera className="me-2" />
+                                    Change Avatar
+                                </button>
+                            )
+                        }
+
+                    </div>
+
+                    {/* Profile Information */}
+                    <div className="flex-grow-1">
+
+                        <div className="p-3 rounded-3 bg-light border">
+
+                            <h5 className="mb-1 fw-bold">
+                                Company Logo
+                            </h5>
+
                             <p className="text-muted small mb-2">
-                                PNG or JPG recommended. Square dimensions work best.
+                                Upload a company logo to help jobseekers
+                                recognize you.
                             </p>
 
-                            <div className="d-flex align-items-center gap-2">
-                                <label className="btn btn-outline-secondary btn-sm mb-0 d-inline-flex align-items-center gap-2">
-                                    <FaCamera />
-                                    <span>Choose Logo</span>
-                                    <input
-                                        type="file"
-                                        accept="image/*"
-                                        hidden
-                                        onChange={handleLogoChange}
-                                    />
-                                </label>
+                            <small className="text-muted">
+                                Click on the picture to select a new image.
+                            </small>
 
-                                {logo && (
-                                    <button
-                                        type="button"
-                                        onClick={handleRemoveLogo}
-                                        className="btn btn-outline-danger btn-sm d-inline-flex align-items-center gap-1"
-                                    >
-                                        <FaTrash /> Remove
-                                    </button>
-                                )}
-                            </div>
                         </div>
+
                     </div>
+
                 </div>
 
-                {/* Account Info Section */}
-                <div className="card border-0 shadow-sm bg-body p-4 rounded-3 mb-4">
-                    <h5 className="fw-semibold text-dark d-flex align-items-center gap-2 mb-3">
-                        <FaUser className="text-primary" /> Contact Person Information
-                    </h5>
+            </div>
 
-                    <div className="row g-3">
-                        <div className="col-12 col-md-6">
-                            <label className="form-label fw-semibold">Full Name</label>
+            {/* Personal Information */}
+            <div className="border rounded-3 p-4 mb-4">
+
+                <h5 className="fw-semibold mb-3">
+                    Personal Information
+                </h5>
+
+                <form>
+                    <div className="row">
+
+                        <div className="col-md-6 mb-3">
+                            <label className="form-label">Full Name</label>
                             <input
                                 type="text"
-                                name="fullName"
-                                value={formData.fullName}
-                                onChange={handleChange}
                                 className="form-control"
                                 placeholder="Enter your full name"
-                                required
                             />
                         </div>
 
-                        <div className="col-12 col-md-6">
-                            <label className="form-label fw-semibold">Email Address</label>
+                        <div className="col-md-6 mb-3">
+                            <label className="form-label">Email Address</label>
                             <input
                                 type="email"
-                                name="email"
-                                value={formData.email}
-                                onChange={handleChange}
                                 className="form-control"
                                 placeholder="Enter your email address"
-                                required
                             />
                         </div>
 
-                        <div className="col-12 col-md-6">
-                            <label className="form-label fw-semibold">Phone Number</label>
+                        <div className="col-md-6 mb-3">
+                            <label className="form-label">Phone Number</label>
                             <input
                                 type="tel"
-                                name="phone"
-                                value={formData.phone}
-                                onChange={handleChange}
                                 className="form-control"
                                 placeholder="Enter your phone number"
                             />
                         </div>
-                    </div>
-                </div>
 
-                {/* Company Info Section */}
-                <div className="card border-0 shadow-sm bg-body p-4 rounded-3 mb-4">
-                    <h5 className="fw-semibold text-dark d-flex align-items-center gap-2 mb-3">
-                        <FaBuilding className="text-primary" /> Corporate Profile
-                    </h5>
-
-                    <div className="row g-3">
-                        <div className="col-12 col-md-6">
-                            <label className="form-label fw-semibold">Company Name</label>
+                        <div className="col-md-6 mb-3">
+                            <label className="form-label">Location</label>
                             <input
                                 type="text"
-                                name="companyName"
-                                value={formData.companyName}
-                                onChange={handleChange}
                                 className="form-control"
-                                placeholder="Enter your company name"
-                                required
+                                placeholder="e.g. Nairobi, Kenya"
                             />
                         </div>
 
-                        <div className="col-12 col-md-6">
-                            <label className="form-label fw-semibold">Company Website</label>
-                            <input
-                                type="url"
-                                name="companyWebsite"
-                                value={formData.companyWebsite}
-                                onChange={handleChange}
-                                className="form-control"
-                                placeholder="https://example.com"
-                            />
-                        </div>
-
-                        <div className="col-12">
-                            <label className="form-label fw-semibold">Company Description</label>
-                            <textarea
-                                name="companyDescription"
-                                value={formData.companyDescription}
-                                onChange={handleChange}
-                                className="form-control"
-                                rows="4"
-                                placeholder="Tell candidates about your company culture, mission, and focus..."
-                            ></textarea>
-                        </div>
                     </div>
-                </div>
 
-                {/* Action Bar */}
-                <div className="d-flex justify-content-end">
                     <button
                         type="submit"
-                        disabled={loading}
-                        className="btn text-white px-4 py-2 d-inline-flex align-items-center gap-2 shadow-sm"
-                        style={{ backgroundColor: "#790D16" }}
+                        className="btn text-white"
+                        style={{ backgroundColor: "#3368A0" }}
                     >
-                        <FaSave />
-                        <span>{loading ? "Saving..." : "Save Changes"}</span>
+                        Save Changes
                     </button>
-                </div>
-            </form>
+                </form>
+
+            </div>
+
+            {/* Change Password */}
+            <div className="border rounded-3 p-4 mb-4">
+
+                <h5 className="fw-semibold mb-3">
+                    Change Password
+                </h5>
+
+                <form>
+
+                    <div className="mb-3">
+                        <label className="form-label">Current Password</label>
+                        <input
+                            type="password"
+                            className="form-control"
+                            placeholder="Enter current password"
+                        />
+                    </div>
+
+                    <div className="mb-3">
+                        <label className="form-label">New Password</label>
+                        <input
+                            type="password"
+                            className="form-control"
+                            placeholder="Enter new password"
+                        />
+                    </div>
+
+                    <div className="mb-3">
+                        <label className="form-label">Confirm New Password</label>
+                        <input
+                            type="password"
+                            className="form-control"
+                            placeholder="Confirm new password"
+                        />
+                    </div>
+
+                    <button
+                        type="submit"
+                        className="btn text-white"
+                        style={{ backgroundColor: "#3368A0" }}
+                    >
+                        Update Password
+                    </button>
+
+                </form>
+
+            </div>
+
         </div>
     );
 };

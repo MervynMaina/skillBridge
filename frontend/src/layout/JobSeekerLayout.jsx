@@ -1,89 +1,66 @@
-import { useState } from "react";
 import { Outlet } from "react-router-dom";
-import SideBar from "../components/SideBar";
 import DashboardNavBar from "../components/DashboardNavBar";
+import SideBar from "../components/SideBar";
+import { MdDashboardCustomize } from "react-icons/md";
+import { BsJournalPlus } from "react-icons/bs";
+import { SiHyperskill } from "react-icons/si";
+import { GiCog } from "react-icons/gi";
+import { FaHandsHelping } from "react-icons/fa";
 
-// Icons for Job Seeker Navigation
-import { AiFillDashboard } from "react-icons/ai";
-import { FaBriefcase, FaGraduationCap, FaQuestionCircle } from "react-icons/fa";
-import { IoMdCog } from "react-icons/io";
 
-const JobSeekerLayout = () => {
-    const [isSidebarOpen, setIsSidebarOpen] = useState(true);
 
-    const toggleSidebar = () => {
-        setIsSidebarOpen((prev) => !prev);
-    };
 
-    // Links matching App.jsx routes for /job-seeker
+
+
+const JobSeekerlayout = () => {
+
     const seekerLinks = [
         {
             name: "Dashboard",
             path: "/job-seeker",
-            icon: <AiFillDashboard />,
+            icon: <MdDashboardCustomize />
         },
         {
-            name: "Applied Jobs",
+            name: "Applications",
             path: "/job-seeker/applications",
-            icon: <FaBriefcase />,
+            icon: <BsJournalPlus />
         },
         {
-            name: "Skills & Profile",
+            name: "Skills Page",
             path: "/job-seeker/skills",
-            icon: <FaGraduationCap />,
+            icon: <SiHyperskill />
         },
         {
             name: "Settings",
             path: "/job-seeker/settings",
-            icon: <IoMdCog />,
+            icon: <GiCog />
         },
         {
-            name: "Help & Support",
+            name: "Help",
             path: "/job-seeker/help",
-            icon: <FaQuestionCircle />,
-        },
+            icon: <FaHandsHelping />
+        }
     ];
 
+
     return (
-        <div className="d-flex vh-100 overflow-hidden bg-light">
-            {/* Sidebar Container */}
-            <aside
-                className={`text-white transition-all shadow-sm ${isSidebarOpen ? "d-block" : "d-none d-md-block"
-                    }`}
-                style={{
-                    width: "280px",
-                    minWidth: "280px",
-                    backgroundColor: "#1E293B", // Slate Navy Accent
-                    zIndex: 1000,
-                }}
-            >
-                <SideBar links={seekerLinks} title="Job Seeker Portal" />
-            </aside>
+        <div className="layout">
+            <SideBar links={seekerLinks} title="JobSeeker Dashboard" />
 
-            {/* Main Content & Top Navbar Container */}
-            <div className="d-flex flex-column flex-grow-1 h-100 overflow-hidden">
-                {/* Top Navbar Header */}
-                <header
-                    className="shadow-sm px-4 py-3 d-flex align-items-center"
-                    style={{
-                        backgroundColor: "#0F172A",
-                        color: "#FFFFFF",
-                        minHeight: "80px",
-                    }}
+            <main className="content">
+                <div
+                    className="card p-3 border-0 shadow-sm text-white"
+                    style={{ backgroundColor: "#66A3BF" }}
                 >
-                    <DashboardNavBar
-                        user={{ name: "Mervyn Maina", role: "seeker" }}
-                        onSidebarToggle={toggleSidebar}
-                    />
-                </header>
+                    <DashboardNavBar />
+                </div>
 
-                {/* Dynamic Nested Page Content Area */}
-                <main className="flex-grow-1 p-4 overflow-y-auto bg-light">
+                <div className="mt-3">
                     <Outlet />
-                </main>
-            </div>
+                </div>
+            </main>
         </div>
     );
-};
+}
 
-export default JobSeekerLayout;
+export default JobSeekerlayout;

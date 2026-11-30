@@ -1,65 +1,59 @@
+
+import { useState } from "react";
 import { NavLink } from "react-router-dom";
-import { FiLogOut } from "react-icons/fi";
+import { FaBars, FaTimes } from "react-icons/fa";
 
-const SideBar = ({ links = [], title = "Dashboard", onLogout }) => {
-  // List of index portal root paths that require exact matching
-  const rootPortalPaths = ["/admin", "/employer", "/job-seeker", "/job-seekers"];
+const SideBar = ({ links, title }) => {
+    const [isOpen, setIsOpen] = useState(false);
 
-  return (
-    <div className="d-flex flex-column h-100 p-3 text-light">
-      {/* Sidebar Header / Brand Title */}
-      <div className="mb-4 pb-3 border-bottom border-secondary-subtle">
-        <h5 className="fw-bold m-0 text-white text-truncate">{title}</h5>
-      </div>
-
-      {/* Navigation Links Group */}
-      <nav className="d-flex flex-column gap-2 flex-grow-1">
-        {links.map((link) => {
-          // Check if link matches exact override or is a root portal path
-          const isExact = link.exact ?? rootPortalPaths.includes(link.path);
-
-          return (
-            <NavLink
-              key={link.path}
-              to={link.path}
-              end={isExact}
-              className={({ isActive }) =>
-                `text-decoration-none rounded-3 px-3 py-2 d-flex align-items-center gap-3 transition-all ${isActive ? "fw-semibold shadow-sm" : "opacity-75-hover"
-                }`
-              }
-              style={({ isActive }) => ({
-                color: isActive ? "#2A3036" : "#FFFFFF",
-                backgroundColor: isActive ? "#E5D3AF" : "transparent",
-                transition: "all 0.2s ease-in-out",
-              })}
+    return (
+        <>
+            {/* Floating toggle on mobile */}
+            <button
+                type="button"
+                className="mobile-menu-toggle"
+                onClick={() => setIsOpen(!isOpen)}
+                aria-label={isOpen ? "Close menu" : "Open menu"}
             >
-              {/* Link Icon */}
-              {link.icon && (
-                <span className="fs-5 d-flex align-items-center" aria-hidden="true">
-                  {link.icon}
-                </span>
-              )}
+                {isOpen ? <FaTimes /> : <FaBars />}
+            </button>
 
-              {/* Link Name */}
-              <span className="fs-6 text-truncate">{link.name}</span>
-            </NavLink>
-          );
-        })}
-      </nav>
+            {/* Overlay */}
+            {isOpen && (
+                <div
+                    className="sidebar-overlay"
+                    onClick={() => setIsOpen(false)}
+                />
+            )}
 
-      {/* Reusable Footer / Logout Area */}
-      <div className="pt-3 mt-auto border-top border-secondary-subtle">
-        <button
-          onClick={onLogout}
-          className="btn text-white w-100 d-flex align-items-center gap-3 px-3 py-2 border-0 bg-transparent text-start opacity-75-hover"
-          style={{ transition: "all 0.2s ease-in-out" }}
-        >
-          <FiLogOut className="fs-5" />
-          <span>Logout</span>
-        </button>
-      </div>
-    </div>
-  );
+            {/* Sidebar */}
+            <aside
+                className={`sidebar ${isOpen ? "sidebar-open" : ""}`}
+            >
+                <h4 className="text-light mb-4">{title}</h4>
+
+                <div className="d-flex flex-column gap-2">
+                    {links.map((link) => (
+                        <NavLink
+                            key={link.path}
+                            to={link.path}
+                            onClick={() => setIsOpen(false)}
+                            className="text-decoration-none rounded-2 px-3 py-3 d-flex align-items-center justify-content-between"
+                            style={({ isActive }) => ({
+                                color: isActive ? "#133458" : "#fff",
+                                backgroundColor: isActive
+                                    ? "#E8E085"
+                                    : "transparent"
+                            })}
+                        >
+                            <span>{link.name}</span>
+                            {link.icon && <span>{link.icon}</span>}
+                        </NavLink>
+                    ))}
+                </div>
+            </aside>
+        </>
+    );
 };
 
 export default SideBar;

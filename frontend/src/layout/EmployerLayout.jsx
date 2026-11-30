@@ -1,82 +1,57 @@
-import { useState } from "react";
-import { Outlet } from "react-router-dom";
-import SideBar from "../components/SideBar";
-import DashboardNavBar from "../components/DashboardNavBar";
 
-// Icons
-import { AiFillDashboard } from "react-icons/ai";
-import { FaFolderPlus } from "react-icons/fa";
-import { FaUsers } from "react-icons/fa6";
-import { IoMdCog } from "react-icons/io";
+import DashboardNavBar from "../components/DashboardNavBar";
+import SideBar from "../components/SideBar";
+import { Outlet } from "react-router-dom";
+import { AiOutlineDashboard } from "react-icons/ai";
+import { FaUsers, FaCog } from "react-icons/fa";
+import { MdWork, MdPostAdd } from "react-icons/md";
 
 const EmployerLayout = () => {
-    const [isSidebarOpen, setIsSidebarOpen] = useState(true);
-
-    const toggleSidebar = () => {
-        setIsSidebarOpen((prev) => !prev);
-    };
 
     const employerLinks = [
         {
             name: "Dashboard",
             path: "/employer",
-            icon: <AiFillDashboard />,
+            icon: <AiOutlineDashboard />
         },
         {
-            name: "Post Job",
-            path: "/employer/create-job",
-            icon: <FaFolderPlus />,
+            name: "Post a Job",
+            path: "/employer/post-job",
+            icon: <MdPostAdd />
+        },
+        {
+            name: "My Jobs",
+            path: "/employer/jobs",
+            icon: <MdWork />
         },
         {
             name: "Applicants",
             path: "/employer/applicants",
-            icon: <FaUsers />,
+            icon: <FaUsers />
         },
         {
             name: "Settings",
             path: "/employer/settings",
-            icon: <IoMdCog />,
-        },
+            icon: <FaCog />
+        }
     ];
 
     return (
-        <div className="d-flex vh-100 overflow-hidden bg-light">
-            {/* Sidebar Container */}
-            <aside
-                className={`text-white transition-all shadow-sm ${isSidebarOpen ? "d-block" : "d-none d-md-block"
-                    }`}
-                style={{
-                    width: "280px",
-                    minWidth: "280px",
-                    backgroundColor: "#790D16", // Primary Accent Color
-                    zIndex: 1000,
-                }}
-            >
-                <SideBar links={employerLinks} title="Employer Portal" />
-            </aside>
+        <div className="layout">
+            <SideBar links={employerLinks} title="Employer Dashboard" />
 
-            {/* Main Content & Navbar Container */}
-            <div className="d-flex flex-column flex-grow-1 h-100 overflow-hidden">
-                {/* Top Navbar Header */}
-                <header
-                    className="shadow-sm px-4 py-3 d-flex align-items-center"
-                    style={{
-                        backgroundColor: "#AEC4D4",
-                        color: "#0F172A",
-                        minHeight: "80px",
-                    }}
+            <main className="content">
+                <div
+                    className="card p-3 border-0 shadow-sm text-white"
+                    style={{ backgroundColor: "#66A3BF" }}
                 >
-                    <DashboardNavBar
-                        user={{ name: "Employer Portal", role: "employer" }}
-                        onSidebarToggle={toggleSidebar}
-                    />
-                </header>
+                    <DashboardNavBar />
+                </div>
 
-                {/* Dynamic Nested Page Content Area */}
-                <main className="flex-grow-1 p-4 overflow-y-auto">
+                <div className="mt-3">
                     <Outlet />
-                </main>
-            </div>
+                </div>
+            </main>
         </div>
     );
 };

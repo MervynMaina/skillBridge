@@ -1,7 +1,38 @@
 
-import { Link } from "react-router-dom";
+import axios from "axios";
+import { useState } from "react";
+import toast from "react-hot-toast";
+import { Link, useNavigate } from "react-router-dom";
+import { useSelector } from "react-redux";
 
 const JobSeeker = () => {
+
+    const [fullname, setFullName] = useState("");
+    const [email, setEmail] = useState("");
+    const [phone, setPhone] = useState("");
+    const [password, setPassword] = useState("");
+    const redirect = useNavigate();
+    const backendLink = useSelector((state)=>state.prod.link);
+
+    const registerJobSeeker = async(e)=>{
+        e.preventDefault();
+        try
+        {
+            const userData = { fullname, email, phone, password };
+            const response = await axios.post(`${backendLink}/api/v1/jobseeker/register`, userData, {
+                withCredentials: true
+            });
+
+            redirect("/login");
+            toast.success(response.data.message);
+            
+        }
+        catch(error)
+        {
+            toast.error(error.response.data.message);
+        }
+    }
+
     return (
         <div className="container my-5">
             <div className="row justify-content-center">
@@ -43,7 +74,7 @@ const JobSeeker = () => {
                                     </p>
                                 </div>
 
-                                <form>
+                                <form onSubmit={registerJobSeeker}>
 
                                     {/* Full Name */}
                                     <div className="mb-3">
@@ -59,6 +90,8 @@ const JobSeeker = () => {
                                             id="fullName"
                                             placeholder="e.g. James Burton"
                                             className="form-control"
+                                            value={fullname}
+                                            onChange={(e)=>setFullName(e.target.value)}
                                         />
                                     </div>
 
@@ -76,6 +109,8 @@ const JobSeeker = () => {
                                             id="email"
                                             placeholder="e.g. james@gmail.com"
                                             className="form-control"
+                                            value={email}
+                                            onChange={(e)=>setEmail(e.target.value)}
                                         />
                                     </div>
 
@@ -93,6 +128,8 @@ const JobSeeker = () => {
                                             id="phone"
                                             placeholder="e.g. +254709090909"
                                             className="form-control"
+                                            value={phone}
+                                            onChange={(e)=>setPhone(e.target.value)}
                                         />
                                     </div>
 
@@ -110,6 +147,8 @@ const JobSeeker = () => {
                                             id="password"
                                             placeholder="Create a password"
                                             className="form-control"
+                                            value={password}
+                                            onChange={(e)=>setPassword(e.target.value)}
                                         />
                                     </div>
 
