@@ -3,9 +3,8 @@ import axios from "axios";
 import { useState } from "react";
 import toast from "react-hot-toast";
 import { Link, useNavigate } from "react-router-dom";
-import { useSelector, useDispatch } from "react-redux";
-import { authActions } from "../../store/auth.js";
-import { getDashboardPathByRole } from "../../utils/roleRedirect.js";
+import { useDispatch, useSelector } from "react-redux";
+import { authActions } from "../../../store/auth";
 
 const Login = () => {
 
@@ -13,7 +12,6 @@ const Login = () => {
     const [password, setPassword] = useState("");
     const redirect = useNavigate();
     const backendLink = useSelector((state) => state.prod.link);
-    //console.log(backendLink);
     const dispatch = useDispatch();
 
     const userLogin = async (e) => {
@@ -24,12 +22,26 @@ const Login = () => {
                 withCredentials: true
             });
 
-            const userRole = response.data.user;
-            dispatch(authActions.login({ role: userRole }));
+            dispatch(authActions.login());
+            //redirect to specific dashbaord
+            switch (response.data.user) {
+                case "admin":
+                    redirect("/admin");
+                    break;
+                case "employer":
+                    redirect("/employer");
+                    break;
+                case "jobseeker":
+                    redirect("/job-seeker");
+                    break;
+                default:
+                    redirect("/login");
+                    break;
+            }
+            //console.log(response.data.user);
             toast.success(response.data.message);
-            redirect(getDashboardPathByRole(userRole), { replace: true });
         } catch (error) {
-            toast.error(error?.response?.data?.message || "Login failed");
+            toast.error(error.response.data.message);
         }
     }
 
