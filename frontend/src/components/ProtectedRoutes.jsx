@@ -1,13 +1,12 @@
-
-import { Navigate, Outlet } from "react-router-dom";
+import { Navigate, Outlet, useLocation } from "react-router-dom";
 import { useSelector } from "react-redux";
 import { useEffect } from "react";
 import toast from "react-hot-toast";
 
 const ProtectedRoute = ({ allowedRoles }) => {
-
     const loggedIn = useSelector((state) => state.auth.isLoggedIn);
     const user = useSelector((state) => state.auth.user);
+    const location = useLocation();
 
     useEffect(() => {
         if (!loggedIn || !user) {
@@ -17,12 +16,12 @@ const ProtectedRoute = ({ allowedRoles }) => {
 
     // Check authentication
     if (!loggedIn || !user) {
-        return <Navigate to="/login" replace />;
+        return <Navigate to="/login" state={{ from: location }} replace />;
     }
 
     // Check user role
-    if (!allowedRoles.includes(user.role)) {
-        return <Navigate to="/" replace />;
+    if (allowedRoles && !allowedRoles.includes(user.role)) {
+        return <Navigate to="/unauthorized" replace />;
     }
 
     return <Outlet />;

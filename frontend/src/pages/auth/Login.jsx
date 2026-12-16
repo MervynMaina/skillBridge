@@ -1,13 +1,12 @@
-
 import axios from "axios";
 import { useState } from "react";
 import toast from "react-hot-toast";
 import { Link, useNavigate } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
-import { authActions } from "../../../store/auth";
+import { authActions } from "../../store/auth";
+import { getDashboardPathByRole } from "../../utils/roleRedirect";
 
 const Login = () => {
-
     const [email, setEmail] = useState("");
     const [password, setPassword] = useState("");
     const redirect = useNavigate();
@@ -18,32 +17,20 @@ const Login = () => {
         e.preventDefault();
         try {
             const userData = { email, password };
-            const response = await axios.post(`${backendLink}/api/v1/auth/login`, userData, {
-                withCredentials: true
-            });
+            const response = await axios.post(
+                `${backendLink}/api/v1/auth/login`,
+                userData,
+                { withCredentials: true }
+            );
 
-            dispatch(authActions.login());
-            //redirect to specific dashbaord
-            switch (response.data.user) {
-                case "admin":
-                    redirect("/admin");
-                    break;
-                case "employer":
-                    redirect("/employer");
-                    break;
-                case "jobseeker":
-                    redirect("/job-seeker");
-                    break;
-                default:
-                    redirect("/login");
-                    break;
-            }
-            //console.log(response.data.user);
+            const userRole = response.data.user;
+            dispatch(authActions.login({ role: userRole }));
             toast.success(response.data.message);
+            redirect(getDashboardPathByRole(userRole), { replace: true });
         } catch (error) {
-            toast.error(error.response.data.message);
+            toast.error(error?.response?.data?.message || "Login failed");
         }
-    }
+    };
 
     return (
         <div className="container my-5">

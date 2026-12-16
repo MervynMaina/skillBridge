@@ -7,69 +7,70 @@ import toast from "react-hot-toast";
 import { Link, useNavigate } from "react-router-dom";
 
 const DashboardNavBar = () => {
-
-    const backendLink = useSelector((state)=>state.prod.link);
-    const user = useSelector((state)=>state.auth.user);
-    //console.log(user);
+    const backendLink = useSelector((state) => state.prod.link);
+    const user = useSelector((state) => state.auth.user);
     const dispatch = useDispatch();
     const redirect = useNavigate();
 
-    useEffect(()=>{
-        const getDetails = async()=>{
-            try{
-                const response = await axios.get(`${backendLink}/api/v1/auth/user-details`, {
-                    withCredentials: true
-                });
-                dispatch(authActions.login(response?.data?.user));
+    useEffect(() => {
+        const getDetails = async () => {
+            try {
+                const response = await axios.get(
+                    `${backendLink}/api/v1/auth/user-details`,
+                    { withCredentials: true }
+                );
+                if (response?.data?.user) {
+                    dispatch(authActions.login(response.data.user));
+                }
+            } catch (error) {
+                toast.error(error?.response?.data?.message || "Failed to load user details");
             }
-            catch(error){
-                toast.error(error.response?.data?.message);
-            }
-        }  
+        };
 
-        if(!user){
+        if (!user?.email) {
             getDetails();
         }
-    }, [backendLink, user, dispatch]);
+    }, [backendLink, user?.email, dispatch]);
 
-    //logout user
-    const logoutUser = async()=>{
-        try{
-            const response = await axios.post(`${backendLink}/api/v1/auth/logout`, {}, {
-                withCredentials: true
-            });
-            toast.success(response?.data?.message);
+    // Logout user
+    const logoutUser = async () => {
+        try {
+            const response = await axios.post(
+                `${backendLink}/api/v1/auth/logout`,
+                {},
+                { withCredentials: true }
+            );
             dispatch(authActions.logout());
-            redirect("/");
+            toast.success(response?.data?.message || "Logged out");
+            redirect("/login", { replace: true });
+        } catch (error) {
+            toast.error(error?.response?.data?.message || "Logout failed");
         }
-        catch(error){
-            toast.error(error.response?.data?.message);
-        }
-    }
+    };
 
     return (
         <div>
             <nav className="d-flex justify-content-between">
                 <div className="text-light">
                     <h5>
-                        Welcome {user?.fullname}  {/* we will replace this with username */}
+                        Welcome {user?.fullname}
                     </h5>
                     <p>
-                        Your Email : { user?.email }
+                        Your Email : {user?.email}
                     </p>
                     <p>
-                        Your Phone : { user?.phone }
+                        Your Phone : {user?.phone}
                     </p>
-                    <Link 
-                    className="btn btn-primary"
-                    to="/"
+                    <Link
+                        className="btn btn-primary"
+                        to="/"
                     >
                         Home Page
                     </Link>
                 </div>
                 <div>
                     <button
-                    onClick={logoutUser}
+                        onClick={logoutUser}
                         className="btn"
                         style={{
                             backgroundColor: "#E8E085"
@@ -81,6 +82,6 @@ const DashboardNavBar = () => {
             </nav>
         </div>
     );
-}
+};
 
 export default DashboardNavBar;

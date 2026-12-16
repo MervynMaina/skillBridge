@@ -1,9 +1,9 @@
 const config = {
     development: {
-        apiUrl: "http://localhost:4002"
+        apiUrl: "http://localhost:5001"
     },
     production: {
-        apiUrl: "" //render api
+        apiUrl: "https://skillbridge-1-puf1.onrender.com"
     }
 };
 
