@@ -67,6 +67,10 @@ const userSchema = new mongoose.Schema(
             enum: ["admin", "employer", "jobseeker"],
             default: "jobseeker",
         },
+        isSuspended: {
+            type: Boolean,
+            default: false,
+        },
         skills: {
             type: [skillSchema],
             default: [],

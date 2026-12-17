@@ -5,22 +5,22 @@ const jobSchema = new mongoose.Schema(
         companyName: {
             type: String,
             required: true,
-            trim: true
+            trim: true,
         },
         jobTitle: {
             type: String,
             required: true,
-            trim: true
+            trim: true,
         },
         location: {
             type: String,
             required: true,
-            trim: true
+            trim: true,
         },
         employmentType: {
             type: String,
             required: true,
-            trim: true
+            trim: true,
         },
         jobDescription: {
             type: String,
@@ -40,7 +40,7 @@ const jobSchema = new mongoose.Schema(
         employer: {
             type: mongoose.Schema.Types.ObjectId,
             ref: "User",
-            required: true
+            required: true,
         },
         deadline: {
             type: Date,
@@ -49,16 +49,15 @@ const jobSchema = new mongoose.Schema(
         paymentStatus: {
             type: String,
             enum: ["unpaid", "pending", "paid"],
-            default: "unpaid"
+            default: "unpaid",
         },
-
         isPublished: {
             type: Boolean,
-            default: false
-        }
+            default: false,
+        },
     },
     {
-        timestamps: true
+        timestamps: true,
     }
 );
 

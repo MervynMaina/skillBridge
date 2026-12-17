@@ -1,59 +1,74 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import axios from "axios";
+import { useSelector } from "react-redux";
 import JobCards from "../components/JobCards";
-import useFetch from "../hook/useFetch";
 import { MdCancel } from "react-icons/md";
 
-
 const AllJobs = () => {
+    const backendLink = useSelector((state) => state.prod.link);
 
-    const { allData: jobs, loading, error } = useFetch(
-        "http://localhost:4000/jobs"
-    );
-
+    const [jobs, setJobs] = useState([]);
+    const [loading, setLoading] = useState(true);
+    const [error, setError] = useState("");
     const [search, setSearch] = useState("");
     const [location, setLocation] = useState("");
     const [currentPage, setCurrentPage] = useState(1);
 
-    // Number of jobs to display on each page
     const jobsPerPage = 6;
 
-    // Filter jobs
+    useEffect(() => {
+        const fetchJobs = async () => {
+            try {
+                setLoading(true);
+                setError("");
+                const { data } = await axios.get(
+                    `${backendLink}/api/v1/jobseeker/all-jobs`,
+                    { withCredentials: true }
+                );
+                if (data.success) {
+                    setJobs(data.jobs || []);
+                } else {
+                    setError(data.message || "Failed to load jobs.");
+                }
+            } catch (err) {
+                setError(
+                    err.response?.data?.message ||
+                    "Could not load jobs. Please try again."
+                );
+            } finally {
+                setLoading(false);
+            }
+        };
+
+        if (backendLink) {
+            fetchJobs();
+        }
+    }, [backendLink]);
+
     const filteredJobs = jobs.filter((job) => {
+        const title = (job?.jobTitle || "").toLowerCase();
+        const company = (job?.companyName || "").toLowerCase();
+        const jobLoc = (job?.location || "").toLowerCase();
 
         const searchMatch =
-            job.companyName.toLowerCase().includes(search.toLowerCase()) ||
-            job.jobTitle.toLowerCase().includes(search.toLowerCase());
+            company.includes(search.toLowerCase()) ||
+            title.includes(search.toLowerCase());
 
-        const locationMatch =
-            job.location.toLowerCase().includes(location.toLowerCase());
+        const locationMatch = jobLoc.includes(location.toLowerCase());
         return searchMatch && locationMatch;
     });
 
-    // Calculate indexes for pagination
     const indexOfLastJob = currentPage * jobsPerPage;
     const indexOfFirstJob = indexOfLastJob - jobsPerPage;
-    console.log(indexOfFirstJob)
-    console.log(indexOfLastJob)
+    const currentJobs = filteredJobs.slice(indexOfFirstJob, indexOfLastJob);
+    const totalPages = Math.ceil(filteredJobs.length / jobsPerPage);
 
-    // Get only the jobs for the current page
-    const currentJobs = filteredJobs.slice(
-        indexOfFirstJob,
-        indexOfLastJob
-    );
-
-    // Calculate total number of pages
-    const totalPages = Math.ceil(
-        filteredJobs.length / jobsPerPage
-    );
-
-    // Go to next page
     const nextPage = () => {
         if (currentPage < totalPages) {
             setCurrentPage(currentPage + 1);
         }
     };
 
-    // Go to previous page
     const previousPage = () => {
         if (currentPage > 1) {
             setCurrentPage(currentPage - 1);
@@ -62,28 +77,18 @@ const AllJobs = () => {
 
     return (
         <div>
-
             <div className="container my-3">
-
                 <div className="row">
-
                     {/* Search Section */}
                     <div className="col-md-3">
-
-                        <h5>
-                            Search through our job list.
-                        </h5>
+                        <h5>Search through our job list.</h5>
 
                         <div className="card border-0 shadow-sm p-4">
-
                             <form>
-
                                 <div className="mb-3">
-
                                     <label htmlFor="company-name">
                                         Search by job-title or Company name
                                     </label>
-
                                     <input
                                         id="company-name"
                                         type="text"
@@ -95,15 +100,12 @@ const AllJobs = () => {
                                             setCurrentPage(1);
                                         }}
                                     />
-
                                 </div>
 
                                 <div className="mb-3">
-
                                     <label htmlFor="company-location">
                                         Search by Company Location
                                     </label>
-
                                     <input
                                         id="company-location"
                                         type="text"
@@ -115,8 +117,8 @@ const AllJobs = () => {
                                             setCurrentPage(1);
                                         }}
                                     />
-
                                 </div>
+
                                 <div className="mb-3">
                                     <button
                                         type="button"
@@ -127,19 +129,18 @@ const AllJobs = () => {
                                             setCurrentPage(1);
                                         }}
                                     >
-                                        Clear Search <span className="ms-2"> <MdCancel /> </span>
+                                        Clear Search{" "}
+                                        <span className="ms-2">
+                                            <MdCancel />
+                                        </span>
                                     </button>
                                 </div>
-
                             </form>
-
                         </div>
-
                     </div>
 
                     {/* Jobs Section */}
                     <div className="col-md-9">
-
                         <h6 className="text-primary my-3">
                             {filteredJobs.length} job(s) found
                         </h6>
@@ -151,72 +152,52 @@ const AllJobs = () => {
                         )}
 
                         {error && (
-                            <div className="text-danger fw-bold">
-                                {error}
-                            </div>
+                            <div className="text-danger fw-bold">{error}</div>
                         )}
 
-                        {/* Display only 6 jobs */}
                         <JobCards allJobs={currentJobs} />
 
-                        {/* No jobs message */}
                         {!loading &&
                             !error &&
                             filteredJobs.length === 0 && (
                                 <div className="text-center p-4">
-
                                     <h3 className="fw-semibold">
                                         No jobs found
                                     </h3>
-
                                     <p className="text-muted">
-                                        Try adjusting your search or
-                                        filter criteria to find what
-                                        you're looking for.
+                                        Try adjusting your search or filter
+                                        criteria to find what you're looking
+                                        for.
                                     </p>
-
                                 </div>
                             )}
 
-                        {/* Pagination */}
-                        {!loading &&
-                            !error &&
-                            totalPages > 1 && (
+                        {!loading && !error && totalPages > 1 && (
+                            <div className="d-flex justify-content-center align-items-center gap-3 my-4">
+                                <button
+                                    className="btn btn-primary"
+                                    onClick={previousPage}
+                                    disabled={currentPage === 1}
+                                >
+                                    Previous
+                                </button>
 
-                                <div className="d-flex justify-content-center align-items-center gap-3 my-4">
+                                <span className="fw-semibold">
+                                    Page {currentPage} of {totalPages}
+                                </span>
 
-                                    <button
-                                        className="btn btn-primary"
-                                        onClick={previousPage}
-                                        disabled={currentPage === 1}
-                                    >
-                                        Previous
-                                    </button>
-
-                                    <span className="fw-semibold">
-                                        Page {currentPage} of {totalPages}
-                                    </span>
-
-                                    <button
-                                        className="btn btn-primary"
-                                        onClick={nextPage}
-                                        disabled={
-                                            currentPage === totalPages
-                                        }
-                                    >
-                                        Next
-                                    </button>
-
-                                </div>
-
-                            )}
-
+                                <button
+                                    className="btn btn-primary"
+                                    onClick={nextPage}
+                                    disabled={currentPage === totalPages}
+                                >
+                                    Next
+                                </button>
+                            </div>
+                        )}
                     </div>
-
                 </div>
-
             </div>
-
         </div>
     );
 };

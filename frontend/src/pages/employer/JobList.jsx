@@ -1,4 +1,3 @@
-
 import { useEffect, useState } from "react";
 import { useSelector } from "react-redux";
 import axios from "axios";
@@ -9,16 +8,14 @@ import {
     FaClock,
     FaCheckCircle,
     FaMoneyBillWave,
-    FaArrowRight
+    FaArrowRight,
 } from "react-icons/fa";
-import { Link } from "react-router-dom"
+import { Link } from "react-router-dom";
 
 const JobList = () => {
-
     const backendLink = useSelector((state) => state.prod.link);
-    const userData = useSelector((state) => state.auth.user);
 
-    const [jobs, setJobs] = useState(null);
+    const [jobs, setJobs] = useState([]);
     const [loading, setLoading] = useState(true);
 
     useEffect(() => {
@@ -29,43 +26,36 @@ const JobList = () => {
                     { withCredentials: true }
                 );
 
-                setJobs(response.data.jobs);
-            }
-            catch (error) {
+                setJobs(response.data.jobs || []);
+            } catch (error) {
                 toast.error(
                     error.response?.data?.message || "Failed to fetch jobs"
                 );
-            }
-            finally {
+            } finally {
                 setLoading(false);
             }
         };
 
-        fetchJobs();
+        if (backendLink) {
+            fetchJobs();
+        }
     }, [backendLink]);
 
-    // Pay for a job
     const payJob = async (jobId) => {
         try {
-            console.log("Job ID:", jobId);
-            //console.log("Employer Phone:", userData?.phone);
-
+            // Hook this up to your payment/publish endpoint when ready
+            console.log("Job ID to pay/publish:", jobId);
+            toast("Payment/publish flow is ready to be connected for this job.");
         } catch (error) {
             toast.error("Something went wrong");
         }
     };
 
-    const publishedJobs = jobs?.filter(
-        (job) => job.paymentStatus === "paid"
-    ).length || 0;
-
-    const unpaidJobs = jobs?.filter(
-        (job) => job.paymentStatus === "unpaid"
-    ).length || 0;
+    const publishedJobsCount = jobs.filter((job) => Boolean(job.isPublished)).length;
+    const unpublishedJobsCount = jobs.filter((job) => !Boolean(job.isPublished)).length;
 
     return (
         <div className="container-fluid py-4">
-
             {/* Header */}
             <div className="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
                 <div>
@@ -77,24 +67,19 @@ const JobList = () => {
 
                 <span className="badge bg-light text-dark border px-3 py-2">
                     <FaBriefcase className="me-2" />
-                    {jobs?.length || 0} Total Jobs
+                    {jobs.length} Total Jobs
                 </span>
             </div>
 
             {/* Statistics */}
             <div className="row g-3 mb-4">
-
                 <div className="col-md-4">
                     <div className="card border-0 shadow-sm rounded-3">
                         <div className="card-body p-4">
                             <div className="d-flex justify-content-between align-items-center">
                                 <div>
-                                    <p className="text-muted small mb-2">
-                                        Total Jobs
-                                    </p>
-                                    <h3 className="fw-bold mb-0">
-                                        {jobs?.length || 0}
-                                    </h3>
+                                    <p className="text-muted small mb-2">Total Jobs</p>
+                                    <h3 className="fw-bold mb-0">{jobs.length}</h3>
                                 </div>
                                 <div className="bg-primary bg-opacity-10 text-primary rounded-3 p-3">
                                     <FaBriefcase size={22} />
@@ -109,11 +94,9 @@ const JobList = () => {
                         <div className="card-body p-4">
                             <div className="d-flex justify-content-between align-items-center">
                                 <div>
-                                    <p className="text-muted small mb-2">
-                                        Published Jobs
-                                    </p>
+                                    <p className="text-muted small mb-2">Published Jobs</p>
                                     <h3 className="fw-bold text-success mb-0">
-                                        {publishedJobs}
+                                        {publishedJobsCount}
                                     </h3>
                                 </div>
                                 <div className="bg-success bg-opacity-10 text-success rounded-3 p-3">
@@ -129,11 +112,9 @@ const JobList = () => {
                         <div className="card-body p-4">
                             <div className="d-flex justify-content-between align-items-center">
                                 <div>
-                                    <p className="text-muted small mb-2">
-                                        Pending Payments
-                                    </p>
+                                    <p className="text-muted small mb-2">Unpublished Jobs</p>
                                     <h3 className="fw-bold text-warning mb-0">
-                                        {unpaidJobs}
+                                        {unpublishedJobsCount}
                                     </h3>
                                 </div>
                                 <div className="bg-warning bg-opacity-10 text-warning rounded-3 p-3">
@@ -143,26 +124,20 @@ const JobList = () => {
                         </div>
                     </div>
                 </div>
-
             </div>
 
             {/* Job Listings */}
             <div className="d-flex justify-content-between align-items-center mb-3">
                 <h5 className="fw-bold mb-0">Your Postings</h5>
-                <small className="text-muted">
-                    Manage and publish your jobs
-                </small>
+                <small className="text-muted">Manage and publish your jobs</small>
             </div>
 
             {loading ? (
-
                 <div className="text-center py-5">
                     <div className="spinner-border text-primary"></div>
                     <p className="text-muted mt-3">Loading your jobs...</p>
                 </div>
-
-            ) : jobs?.length === 0 ? (
-
+            ) : jobs.length === 0 ? (
                 <div className="card border-0 shadow-sm rounded-3">
                     <div className="card-body text-center py-5">
                         <FaBriefcase size={40} className="text-muted mb-3" />
@@ -172,125 +147,114 @@ const JobList = () => {
                         </p>
                     </div>
                 </div>
-
             ) : (
-
                 <div className="row g-3">
+                    {jobs.map((job) => {
+                        const published = Boolean(job.isPublished);
+                        const isPaid = job.paymentStatus === "paid";
 
-                    {jobs?.map((job) => (
+                        return (
+                            <div className="col-12" key={job._id}>
+                                <div className="card border-0 shadow-sm rounded-3">
+                                    <div className="card-body p-4">
+                                        <div className="row align-items-center g-3">
+                                            {/* Job Information */}
+                                            <div className="col-lg-8">
+                                                <div className="d-flex flex-wrap align-items-center gap-2 mb-2">
+                                                    <h5 className="fw-bold mb-0">{job.jobTitle}</h5>
 
-                        <div className="col-12" key={job._id}>
+                                                    {published ? (
+                                                        <span className="badge bg-success bg-opacity-10 text-success px-3 py-2">
+                                                            <FaCheckCircle className="me-1" />
+                                                            Published
+                                                        </span>
+                                                    ) : (
+                                                        <span className="badge bg-secondary bg-opacity-10 text-secondary px-3 py-2">
+                                                            Unpublished
+                                                        </span>
+                                                    )}
 
-                            <div className="card border-0 shadow-sm rounded-3">
-
-                                <div className="card-body p-4">
-
-                                    <div className="row align-items-center g-3">
-
-                                        {/* Job Information */}
-                                        <div className="col-lg-8">
-
-                                            <div className="d-flex flex-wrap align-items-center gap-2 mb-2">
-
-                                                <h5 className="fw-bold mb-0">
-                                                    {job.jobTitle}
-                                                </h5>
-
-                                                {job.paymentStatus === "paid" ? (
-                                                    <span className="badge bg-success bg-opacity-10 text-success px-3 py-2">
-                                                        <FaCheckCircle className="me-1" />
-                                                        Published
+                                                    <span
+                                                        className={`badge px-3 py-2 ${isPaid
+                                                                ? "bg-success bg-opacity-10 text-success"
+                                                                : "bg-warning bg-opacity-10 text-warning"
+                                                            }`}
+                                                    >
+                                                        {isPaid ? "Paid" : "Pending Payment"}
                                                     </span>
-                                                ) : (
-                                                    <span className="badge bg-warning bg-opacity-10 text-warning px-3 py-2">
-                                                        Pending Payment
-                                                    </span>
-                                                )}
+                                                </div>
 
+                                                <div className="d-flex flex-wrap gap-3 text-muted small mb-3">
+                                                    <span>
+                                                        <FaMapMarkerAlt className="me-1" />
+                                                        {job.location}
+                                                    </span>
+
+                                                    <span>
+                                                        <FaClock className="me-1" />
+                                                        {job.experience}
+                                                    </span>
+
+                                                    <span>
+                                                        <FaBriefcase className="me-1" />
+                                                        {job.employmentType}
+                                                    </span>
+                                                </div>
+
+                                                <p
+                                                    className="text-muted mb-3"
+                                                    style={{ lineHeight: "1.7" }}
+                                                >
+                                                    {job.jobDescription?.slice(0, 150)}
+                                                    {job.jobDescription?.length > 150 && "..."}
+                                                </p>
+
+                                                <Link
+                                                    className="btn btn-primary"
+                                                    to={`/employer/edit-job/${job._id}`}
+                                                >
+                                                    View / Edit Job
+                                                </Link>
                                             </div>
 
-                                            <div className="d-flex flex-wrap gap-3 text-muted small mb-3">
+                                            {/* Actions */}
+                                            <div className="col-lg-4">
+                                                <div className="d-flex flex-column align-items-lg-end gap-2">
+                                                    {!published ? (
+                                                        <>
+                                                            {!isPaid && (
+                                                                <button
+                                                                    className="btn btn-primary px-4 py-2 fw-semibold"
+                                                                    onClick={() => payJob(job._id)}
+                                                                >
+                                                                    <FaMoneyBillWave className="me-2" />
+                                                                    Pay & Publish
+                                                                    <FaArrowRight className="ms-2" />
+                                                                </button>
+                                                            )}
 
-                                                <span>
-                                                    <FaMapMarkerAlt className="me-1" />
-                                                    {job.location}
-                                                </span>
-
-                                                <span>
-                                                    <FaClock className="me-1" />
-                                                    {job.experience}
-                                                </span>
-
-                                                <span>
-                                                    <FaBriefcase className="me-1" />
-                                                    {job.employmentType}
-                                                </span>
-
+                                                            <small className="text-muted">
+                                                                {isPaid
+                                                                    ? "Paid, currently unpublished"
+                                                                    : "Complete payment to publish this job"}
+                                                            </small>
+                                                        </>
+                                                    ) : (
+                                                        <span className="text-success fw-semibold">
+                                                            <FaCheckCircle className="me-2" />
+                                                            Successfully Published
+                                                        </span>
+                                                    )}
+                                                </div>
                                             </div>
-
-                                            <p className="text-muted mb-0" style={{ lineHeight: "1.7" }}>
-                                                {job.jobDescription?.slice(0, 150)}
-                                                {job.jobDescription?.length > 150 && "..."}
-                                            </p>
-
-                                            <Link
-                                                className="btn btn-primary"
-                                                to={`/employer/edit-job/${job._id}`}
-                                            >
-                                                View Job
-                                            </Link>
-
                                         </div>
-
-                                        {/* Actions */}
-                                        <div className="col-lg-4">
-
-                                            <div className="d-flex flex-column align-items-lg-end gap-2">
-
-                                                {job.paymentStatus === "unpaid" ? (
-
-                                                    <>
-                                                        <button
-                                                            className="btn btn-primary px-4 py-2 fw-semibold"
-                                                            onClick={() => payJob(job._id)}
-                                                        >
-                                                            <FaMoneyBillWave className="me-2" />
-                                                            Pay & Publish
-                                                            <FaArrowRight className="ms-2" />
-                                                        </button>
-
-                                                        <small className="text-muted">
-                                                            Complete payment to publish this job
-                                                        </small>
-                                                    </>
-
-                                                ) : (
-
-                                                    <span className="text-success fw-semibold">
-                                                        <FaCheckCircle className="me-2" />
-                                                        Successfully Published
-                                                    </span>
-
-                                                )}
-
-                                            </div>
-
-                                        </div>
-
                                     </div>
-
                                 </div>
-
                             </div>
-
-                        </div>
-
-                    ))}
-
+                        );
+                    })}
                 </div>
-
             )}
-
         </div>
     );
 };

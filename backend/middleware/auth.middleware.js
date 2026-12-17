@@ -3,7 +3,7 @@ import User from "../models/user.model.js";
 
 export const authMiddleware = {
     verifyToken: async (req, res, next) => {
-        const token = req.cookies.sBridge;
+        const token = req.cookies?.sBridge;
         if (!token) {
             return res.status(401).json({
                 success: false,
@@ -11,24 +11,32 @@ export const authMiddleware = {
             });
         }
         try {
-            //get user details from tojken
             const decoded = jwt.verify(token, process.env.JWT_SECRET);
-            //find user details as per the info in decoded const
             const user = await User.findById(decoded.userId);
 
             if (!user) {
                 return res.status(404).json({
                     success: false,
                     message: "User not found",
-                })
+                });
             }
 
-            //make user details available to all oyther controllers
+            if (user.isSuspended) {
+                return res.status(403).json({
+                    success: false,
+                    message: "Your account has been suspended. Contact support.",
+                });
+            }
+
             req.user = user;
             next();
-
-        }
-        catch (error) {
+        } catch (error) {
+            if (error?.name === "JsonWebTokenError" || error?.name === "TokenExpiredError") {
+                return res.status(401).json({
+                    success: false,
+                    message: "Invalid or expired session. Please log in again.",
+                });
+            }
             return res.status(500).json({
                 success: false,
                 message: "Something went wrong"
@@ -37,13 +45,13 @@ export const authMiddleware = {
     },
     authorizeRole: (role) => {
         return (req, res, next) => {
-            if (req.user.role !== role) {
+            if (!req.user || req.user.role !== role) {
                 return res.status(403).json({
                     success: false,
                     message: "Unauthorised Permission"
                 });
             }
             next();
-        }
+        };
     }
-}
+};

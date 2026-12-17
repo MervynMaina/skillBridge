@@ -1,19 +1,28 @@
 import express from "express";
-import { dashboardData, fetchUsers } from "../controllers/admin.controller.js";
+import {
+    dashboardData,
+    deleteAdminJob,
+    deleteUserAccount,
+    fetchUsers,
+    getAllAdminJobs,
+    togglePublishJob,
+    toggleSuspendUser,
+} from "../controllers/admin.controller.js";
 import { authMiddleware } from "../middleware/auth.middleware.js";
-
 
 const router = express.Router();
 
-//fetch users
-router.get("/all-users",
+const requireAdmin = [
     authMiddleware.verifyToken,
     authMiddleware.authorizeRole("admin"),
-    fetchUsers);
+];
 
-//dashboard data
-router.get("/dashboard", 
-    authMiddleware.verifyToken,
-    authMiddleware.authorizeRole("admin"),
-    dashboardData);
+router.get("/all-users", ...requireAdmin, fetchUsers);
+router.get("/all-jobs", ...requireAdmin, getAllAdminJobs);
+router.get("/dashboard", ...requireAdmin, dashboardData);
+router.patch("/users/:userId/toggle-suspend", ...requireAdmin, toggleSuspendUser);
+router.delete("/users/:userId", ...requireAdmin, deleteUserAccount);
+router.patch("/jobs/:jobId/publish", ...requireAdmin, togglePublishJob);
+router.delete("/jobs/:jobId", ...requireAdmin, deleteAdminJob);
+
 export default router;
