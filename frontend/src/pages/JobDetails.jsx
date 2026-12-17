@@ -112,29 +112,54 @@ const JobDetails = () => {
 
     return (
         <div>
-            <div className="container my-3">
-                <div className="row g-3">
-                    <div className="col-md-8">
-                        <div className="card p-3 shadow-sm border-0">
-                            <h5>{job.companyName}</h5>
-                            <h6 className="text-muted">{job.location}</h6>
-                            <h6 className="fw-bold mt-1">{job.jobTitle}</h6>
-                            {job.employmentType && (
-                                <span className="badge bg-light text-dark border align-self-start my-1">
-                                    {job.employmentType}
-                                </span>
-                            )}
-                            <span className="border-bottom my-2" />
-                            <p>{job.jobDescription}</p>
-                            <p className="mb-0">{job.jobRequirements}</p>
+            <div className="container my-4">
+                <div className="row g-4">
+                    <div className="col-lg-8">
+                        <div className="card p-4 shadow-sm border-0 rounded-3">
+                            <h5 className="fw-bold mb-1">{job.companyName}</h5>
+                            <p className="text-muted small mb-2">{job.location}</p>
+                            <h4 className="fw-bold mb-2">{job.jobTitle}</h4>
+
+                            <div className="d-flex flex-wrap gap-2 mb-2">
+                                {job.employmentType && (
+                                    <span className="badge bg-light text-dark border px-3 py-2">
+                                        {job.employmentType}
+                                    </span>
+                                )}
+                                {job.experience && (
+                                    <span className="badge bg-light text-dark border px-3 py-2">
+                                        Experience: {job.experience}
+                                    </span>
+                                )}
+                                {job.deadline && (
+                                    <span className="badge bg-light text-dark border px-3 py-2">
+                                        Deadline:{" "}
+                                        {new Date(job.deadline).toLocaleDateString()}
+                                    </span>
+                                )}
+                            </div>
+
+                            <hr className="my-3" />
+
+                            <h6 className="fw-semibold">Job Description</h6>
+                            <p className="text-secondary" style={{ whiteSpace: "pre-line" }}>
+                                {job.jobDescription}
+                            </p>
+
+                            <h6 className="fw-semibold mt-3">Requirements</h6>
+                            <p className="text-secondary mb-0" style={{ whiteSpace: "pre-line" }}>
+                                {job.jobRequirements}
+                            </p>
                         </div>
                     </div>
 
-                    {status && user?.role === "jobseeker" && (
-                        <div className="col-md-4">
-                            <div className="card shadow-sm border-0 p-3">
-                                <h5>Ready For Your New Job</h5>
-                                <h6 className="text-muted">Apply Here</h6>
+                    <div className="col-lg-4">
+                        {status && user?.role === "jobseeker" ? (
+                            <div className="card shadow-sm border-0 rounded-3 p-4">
+                                <h5 className="fw-bold mb-1">Ready For Your New Job</h5>
+                                <p className="text-muted small mb-3">
+                                    Submit your application below.
+                                </p>
 
                                 {hasApplied ? (
                                     <div className="alert alert-success py-2 small mb-0">
@@ -168,8 +193,26 @@ const JobDetails = () => {
                                     </form>
                                 )}
                             </div>
-                        </div>
-                    )}
+                        ) : !status ? (
+                            <div className="card shadow-sm border-0 rounded-3 p-4">
+                                <h5 className="fw-bold mb-2">Interested in This Role?</h5>
+                                <p className="text-muted small mb-3">
+                                    Sign in or create a job seeker account to apply and track your application status.
+                                </p>
+                                <div className="d-grid gap-2">
+                                    <Link to="/login" className="btn btn-primary">
+                                        Sign In to Apply
+                                    </Link>
+                                    <Link
+                                        to="/register"
+                                        className="btn btn-outline-primary"
+                                    >
+                                        Create Account
+                                    </Link>
+                                </div>
+                            </div>
+                        ) : null}
+                    </div>
                 </div>
             </div>
         </div>
